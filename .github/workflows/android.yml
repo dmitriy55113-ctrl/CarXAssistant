@@ -22,11 +22,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-            - name: Setup Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          accept-android-sdk-licenses: false
           packages: platform-tools
+
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses
+
       - name: Build APK
         working-directory: CarXAssistant
         run: |
@@ -38,4 +41,3 @@ jobs:
         with:
           name: CarXAssistant-APK
           path: CarXAssistant/app/build/outputs/apk/debug/app-debug.apk
-          
