@@ -1,40 +1,44 @@
 
-name: Build CarX Assistant
+name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Unzip project
+        run: unzip -o CarXAssistant-PhoneBuild.zip
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
-      - name: Set up Android
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: false
 
-      - name: Extract project
-        run: |
-          unzip CarXAssistant-PhoneBuild.zip
-          ls -la
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses
 
       - name: Build APK
+        working-directory: CarXAssistant
         run: |
-          cd CarXAssistant
-          gradle --no-daemon assembleDebug
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CarXAssistant-APK
-          path: CarXAssistant/app/build/outputs/apk/debug/*.apk
+          path: CarXAssistant/app/build/outputs/apk/debug/app-debug.apk
           
